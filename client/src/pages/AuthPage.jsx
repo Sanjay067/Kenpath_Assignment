@@ -19,7 +19,7 @@ export default function AuthPage() {
 
   function fillDemoCredentials() {
     setMode('login');
-    setEmail('demo@BGT.app');
+    setEmail('demo@bgt.app');
     setPassword('password123');
     setError('');
   }
@@ -50,22 +50,7 @@ export default function AuthPage() {
           <p className="muted-text">Blood Glucose Tracker</p>
         </header>
 
-        <div className="tab-row" role="tablist" aria-label="Authentication mode">
-          <button
-            type="button"
-            className={`tab-btn ${!isRegister ? 'active' : ''}`}
-            onClick={() => switchMode('login')}
-          >
-            Log in
-          </button>
-          <button
-            type="button"
-            className={`tab-btn ${isRegister ? 'active' : ''}`}
-            onClick={() => switchMode('register')}
-          >
-            Sign up
-          </button>
-        </div>
+        <h2 className="auth-title">{isRegister ? 'Sign up' : 'Log in'}</h2>
 
         {error && (
           <div className="alert-error" role="alert">
@@ -120,6 +105,17 @@ export default function AuthPage() {
                 : 'Log in'}
           </button>
         </form>
+
+        <p className="auth-switch">
+          {isRegister ? 'Already have an account? ' : "Don't have an account? "}
+          <button
+            type="button"
+            className="btn-link"
+            onClick={() => switchMode(isRegister ? 'login' : 'register')}
+          >
+            {isRegister ? 'Log in' : 'Sign up'}
+          </button>
+        </p>
 
         {!isRegister && (
           <div className="demo-box">

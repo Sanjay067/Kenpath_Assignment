@@ -116,29 +116,17 @@
   font-size: 0.9rem;
 }
 
-.tab-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
-  background: var(--bg-subtle);
-  padding: 0.25rem;
-  border-radius: 8px;
+.auth-title {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  color: var(--text-main);
 }
 
-.tab-btn {
-  border: none;
-  background: transparent;
-  padding: 0.5rem;
-  border-radius: 6px;
-  font-weight: 600;
-  cursor: pointer;
+.auth-switch {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 0.9rem;
   color: var(--text-muted);
-}
-
-.tab-btn.active {
-  background: var(--bg-card);
-  color: var(--primary);
 }
 
 .stack-form {

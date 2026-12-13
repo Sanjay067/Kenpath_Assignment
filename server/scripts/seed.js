@@ -5,7 +5,7 @@ import { getTodayDateString, getReportDateRanges } from '../src/utils/dateUtils.
 
 const DEMO_USER = {
   name: 'Demo User',
-  email: 'demo@sweety.app',
+  email: 'demo@BGT.app',
   password: 'password123',
 };
 

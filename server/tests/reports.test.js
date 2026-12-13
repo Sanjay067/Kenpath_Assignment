@@ -82,7 +82,7 @@ describe('Reports endpoint (/api/reports)', () => {
       .set('Authorization', `Bearer ${aliceToken}`);
 
     expect(res.status).toBe(400);
-    expect(res.body.message).toBe('Please select a valid date.');
+    expect(res.body.message).toBe('Please select a valid date');
   });
 
   test('returns empty state stats and correct date ranges when user has no readings', async () => {

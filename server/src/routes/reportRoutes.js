@@ -4,8 +4,8 @@ import { isAuthenticated } from '../middleware/authMiddleware.js';
 
 const router = Router();
 
-router.use(isAuthenticated);
 
-router.get('/', getReports);
+
+router.get('/', isAuthenticated, getReports);
 
 export default router;

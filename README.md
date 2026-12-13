@@ -1,11 +1,11 @@
-# Sweety
+# BGT
 
 Blood Glucose Tracker application with a React (Vite) client and Node.js server.
 
 ## Project Structure
 
 ```
-sweety/
+BGT/
 ├── client/          # React + Vite frontend
 ├── server/          # Node.js backend API
 ├── docker-compose.yml

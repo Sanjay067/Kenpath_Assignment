@@ -28,6 +28,7 @@ export function validateRegisterInput(body = {}) {
 // Validates the incoming request body for the user login route.
 
 export function validateLoginInput(body = {}) {
+  console.log("Req received");
   const { email, password } = body;
 
   if (typeof email !== 'string' || !email.trim()) {

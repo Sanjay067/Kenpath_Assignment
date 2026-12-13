@@ -1,7 +1,7 @@
 services:
   server:
     build: ./server
-    container_name: sweety-server
+    container_name: BGT-server
     ports:
       - "5000:5000"
     env_file:
@@ -12,7 +12,7 @@ services:
 
   client:
     build: ./client
-    container_name: sweety-client
+    container_name: BGT-client
     ports:
       - "5173:5173"
     volumes:
