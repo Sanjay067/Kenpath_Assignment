@@ -79,7 +79,7 @@ describe('Auth endpoints (/api/auth)', () => {
     });
 
     expect(res.status).toBe(409);
-    expect(res.body.message).toBe('Email is already registered.');
+    expect(res.body.message).toBe('Email is already registered!');
   });
 
   test('POST /api/auth/register rejects short password with 400', async () => {
@@ -105,7 +105,7 @@ describe('Auth endpoints (/api/auth)', () => {
       password: 'wrongpassword',
     });
     expect(badRes.status).toBe(401);
-    expect(badRes.body.message).toBe('Invalid email or password.');
+    expect(badRes.body.message).toBe('Invalid email or password!');
 
     const okRes = await request(app).post('/api/auth/login').send({
       email: 'sanjay@example.com',

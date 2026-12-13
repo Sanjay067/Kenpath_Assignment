@@ -3,7 +3,7 @@ import { findUserById } from '../models/userModel.js';
 import { AppError } from '../utils/AppError.js';
 
 
-export async function requireAuth(req, _res, next) {
+export async function isAuthenticated(req, _res, next) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     throw new AppError('Authentication required.', 401);

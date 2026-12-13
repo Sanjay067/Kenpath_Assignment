@@ -7,6 +7,7 @@ import {
 /**
  * POST /api/auth/register
  */
+
 export async function register(req, res) {
   const input = validateRegisterInput(req.body);
   const result = await registerUser(input);
