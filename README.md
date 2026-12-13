@@ -140,7 +140,7 @@ docker compose up --build
 | `POST` | `/api/auth/register` | No | Register user & return JWT |
 | `POST` | `/api/auth/login` | No | Log in & return JWT |
 | `GET` | `/api/auth/me` | Bearer | Get current user |
-| `GET` | `/api/readings` | Bearer | List user readings (`?date=YYYY-MM-DD`) |
+| `GET` | `/api/readings` | Bearer | List paginated user readings (`?page=1&limit=20&date=YYYY-MM-DD`) |
 | `POST` | `/api/readings` | Bearer | Create a reading |
 | `PUT` | `/api/readings/:id` | Bearer | Update a reading |
 | `DELETE` | `/api/readings/:id` | Bearer | Delete a reading |
@@ -154,7 +154,7 @@ docker compose up --build
 - **Test isolation:** Server Jest tests mock `userModel.js` and `readingModel.js` in-memory so `npm test` runs quickly and safely without mutating Neon data, while still testing Express routing, `bcrypt` hashing, JWT verification, and validation rules.
 
 ### What I Would Improve With More Time
-- Add pagination (`?page=1&limit=20`) on `GET /api/readings` and a monthly trend chart on the Reports page.
+- Add a monthly trend chart on the Reports page.
 - Add debouncing (with `AbortController` cancellation) for date changes on Reports/Readings filters instead of manual Apply/immediate fetching.
 - Add React Testing Library tests for `ReadingForm` and `ReportsPage`.
 - Add an automated integration test suite running against a dedicated test PostgreSQL database.

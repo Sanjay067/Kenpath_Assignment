@@ -37,13 +37,26 @@ jest.unstable_mockModule('../src/models/readingModel.js', () => ({
     readings.push(row);
     return row;
   }),
-  findReadingsByUser: jest.fn(async ({ userId, startDate, endDate }) =>
+  findReadingsByUser: jest.fn(async ({ userId, startDate, endDate, limit = null, offset = 0 }) => {
+    const filtered = readings
+      .filter((r) => {
+        if (r.user_id !== userId) return false;
+        if (startDate && r.reading_date < startDate) return false;
+        if (endDate && r.reading_date > endDate) return false;
+        return true;
+      })
+      .sort((a, b) => b.reading_date.localeCompare(a.reading_date) || b.id - a.id);
+
+    if (limit === null) return filtered;
+    return filtered.slice(offset, offset + limit);
+  }),
+  countReadingsByUser: jest.fn(async ({ userId, startDate, endDate }) =>
     readings.filter((r) => {
       if (r.user_id !== userId) return false;
       if (startDate && r.reading_date < startDate) return false;
       if (endDate && r.reading_date > endDate) return false;
       return true;
-    })
+    }).length
   ),
   findReadingByIdForUser: jest.fn(
     async ({ id, userId }) => readings.find((r) => r.id === id && r.user_id === userId) || null
@@ -220,5 +233,52 @@ describe('Readings endpoints (/api/readings)', () => {
       .get('/api/readings')
       .set('Authorization', `Bearer ${aliceToken}`);
     expect(afterDelete.body.readings).toHaveLength(0);
+    expect(afterDelete.body.pagination).toEqual({
+      page: 1,
+      limit: 20,
+      total: 0,
+      totalPages: 0,
+    });
+  });
+
+  test('supports pagination on GET /api/readings (?page=&limit=)', async () => {
+    const yesterday = getLocalDateOffset(-1);
+    const items = [
+      { date: yesterday, slot: 'Morning (fasting)', value: 91 },
+      { date: yesterday, slot: 'After lunch', value: 132 },
+      { date: today, slot: 'Morning (fasting)', value: 95 },
+      { date: today, slot: 'After lunch', value: 140 },
+      { date: today, slot: 'After dinner', value: 128 },
+    ];
+
+    for (const item of items) {
+      await request(app)
+        .post('/api/readings')
+        .set('Authorization', `Bearer ${aliceToken}`)
+        .send(item);
+    }
+
+    const page2 = await request(app)
+      .get('/api/readings?page=2&limit=2')
+      .set('Authorization', `Bearer ${aliceToken}`);
+
+    expect(page2.status).toBe(200);
+    expect(page2.body.readings).toHaveLength(2);
+    expect(page2.body.pagination).toEqual({
+      page: 2,
+      limit: 2,
+      total: 5,
+      totalPages: 3,
+    });
+
+    const badPage = await request(app)
+      .get('/api/readings?page=0')
+      .set('Authorization', `Bearer ${aliceToken}`);
+    expect(badPage.status).toBe(400);
+
+    const badLimit = await request(app)
+      .get('/api/readings?limit=150')
+      .set('Authorization', `Bearer ${aliceToken}`);
+    expect(badLimit.status).toBe(400);
   });
 });

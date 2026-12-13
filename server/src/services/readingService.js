@@ -1,6 +1,7 @@
 import {
   createReading,
   findReadingsByUser,
+  countReadingsByUser,
   findReadingByIdForUser,
   findReadingByUserDateSlot,
   countReadingsByUserAndDate,
@@ -27,11 +28,31 @@ function buildDuplicateSlotMessage(slot) {
 }
 
 /**
- * Get all readings for the logged-in user, optionally filtered by date range.
+ * Get paginated readings for the logged-in user, optionally filtered by date range.
  */
-export async function listUserReadings({ userId, startDate = null, endDate = null }) {
-  const rows = await findReadingsByUser({ userId, startDate, endDate });
-  return rows.map(formatReading);
+export async function listUserReadings({
+  userId,
+  startDate = null,
+  endDate = null,
+  page = 1,
+  limit = 20,
+}) {
+  const offset = (page - 1) * limit;
+
+  const [rows, total] = await Promise.all([
+    findReadingsByUser({ userId, startDate, endDate, limit, offset }),
+    countReadingsByUser({ userId, startDate, endDate }),
+  ]);
+
+  return {
+    readings: rows.map(formatReading),
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  };
 }
 
 /**
@@ -59,6 +80,7 @@ export async function addReading({ userId, readingDate, slot, value }) {
 /**
  * Edit an existing reading belonging to the user.
  */
+
 export async function editReading({ id, userId, readingDate, slot, value }) {
   const existing = await findReadingByIdForUser({ id, userId });
   if (!existing) {

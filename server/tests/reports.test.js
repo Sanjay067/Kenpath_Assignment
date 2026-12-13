@@ -33,6 +33,7 @@ jest.unstable_mockModule('../src/models/readingModel.js', () => ({
     })
   ),
   findReadingByIdForUser: jest.fn(),
+  countReadingsByUser: jest.fn(),
   findReadingByUserDateSlot: jest.fn(),
   countReadingsByUserAndDate: jest.fn(),
   updateReadingForUser: jest.fn(),
