@@ -15,6 +15,7 @@ export async function isAuthenticated(req, _res, next) {
   }
 
   let payload;
+
   try {
     payload = jwt.verify(token, process.env.JWT_SECRET);
   } catch {

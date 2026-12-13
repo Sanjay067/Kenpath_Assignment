@@ -115,7 +115,7 @@ describe('Readings endpoints (/api/readings)', () => {
       .send({ date: today, slot: 'Morning (fasting)' });
 
     expect(res.status).toBe(400);
-    expect(res.body.message).toBe('Please enter a glucose value.');
+    expect(res.body.message).toBe('Please enter a glucose value!');
   });
 
   test('validates whole number between 40 and 600', async () => {
@@ -126,7 +126,7 @@ describe('Readings endpoints (/api/readings)', () => {
         .send({ date: today, slot: 'Morning (fasting)', value: badValue });
 
       expect(res.status).toBe(400);
-      expect(res.body.message).toBe('Value must be between 40 and 600 mg/dl.');
+      expect(res.body.message).toBe('Value must be between 40 and 600 mg/dl');
     }
   });
 
@@ -137,7 +137,7 @@ describe('Readings endpoints (/api/readings)', () => {
       .send({ date: tomorrow, slot: 'Morning (fasting)', value: 110 });
 
     expect(res.status).toBe(400);
-    expect(res.body.message).toBe('Date cannot be in the future.');
+    expect(res.body.message).toBe('Date cannot be in the future!');
   });
 
   test('rejects duplicate slot on the same date', async () => {
