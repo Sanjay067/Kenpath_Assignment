@@ -1,22 +1,115 @@
-# BGT
+# BGT (Blood Glucose Tracker)
 
-Blood Glucose Tracker application with a React (Vite) client and Node.js server.
+Full-stack Blood Glucose Tracker built with React (Vite), Express, and PostgreSQL (Neon Cloud).
+
+## Features
+
+- **Sign up & Log in**
+  - Register with name, email, and password (hashed with `bcrypt`).
+  - Log in with JWT authentication.
+  - Each user only sees and manages their own readings.
+
+- **Readings Management (CRUD)**
+  - Add, view, edit, and delete blood glucose readings (`mg/dl`).
+  - Supports 4 daily time slots: `Morning (fasting)`, `After breakfast`, `After lunch`, `After dinner`.
+  - Filter readings by date.
+
+- **Validation**
+  - Glucose value is required and must be a whole number between `40` and `600 mg/dl`.
+  - Only one reading per slot per day and a maximum of 4 readings per day.
+  - Future dates are rejected, with clear error messages in both the UI and API.
+
+- **Reports**
+  - **Daily:** Summary for the selected date plus all 4 slots (`Not recorded` if missing).
+  - **Month-to-date:** 1st of the selected month up to the selected date.
+  - **Monthly:** The entire previous calendar month.
+  - Shows highest, lowest, average (rounded to 1 decimal), and reading count, with a friendly empty state when there are no readings.
 
 ## Project Structure
 
-```
+```text
 BGT/
 ├── client/          # React + Vite frontend
-├── server/          # Node.js backend API
+├── server/          # Express + PostgreSQL backend API
 ├── docker-compose.yml
 ├── .dockerignore
 ├── .gitignore
 └── README.md
 ```
 
-## Getting Started
+## Prerequisites
+
+- Node.js 20+ and npm
+- A PostgreSQL database (configured for [Neon](https://neon.tech) Cloud PostgreSQL)
+
+## Installation
+
+Install dependencies for both the backend and frontend:
+
+```bash
+cd server
+npm install
+
+cd ../client
+npm install
+```
+
+## Environment Setup
+
+1. Copy `server/.env.example` to `server/.env` and fill in your values:
+
+```env
+PORT=5000
+NODE_ENV=development
+DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
+JWT_SECRET=your-super-secret-jwt-key
+JWT_EXPIRES_IN=7d
+```
+
+2. *(Optional)* Copy `client/.env.example` to `client/.env` if your API runs on a different URL:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+## Database Setup & Seed
+
+From the `server/` directory:
+
+1. Create the `users` and `readings` tables:
+
+```bash
+npm run db:init
+```
+
+2. Seed a demo account and 13 sample readings across today, earlier this month, and last month:
+
+```bash
+npm run seed
+```
+
+Demo credentials (also available via the **Fill demo login** button on the login page):
+- **Email:** `demo@bgt.app`
+- **Password:** `password123`
+
+## Running the App
+
+Run the backend and frontend in two separate terminals:
+
+- **Server** (`http://localhost:5000`):
+  ```bash
+  cd server
+  npm run dev
+  ```
+- **Client** (`http://localhost:5173`):
+  ```bash
+  cd client
+  npm run dev
+  ```
 
 ### Using Docker Compose
+
+With `server/.env` configured:
 
 ```bash
 docker compose up --build
@@ -25,7 +118,44 @@ docker compose up --build
 - Client: `http://localhost:5173`
 - Server: `http://localhost:5000`
 
-### Local Development
+## Running Tests & Checks
 
-- **Client**: `cd client && npm install && npm run dev`
-- **Server**: `cd server && npm install && npm run dev`
+- **Server unit & API tests** (Jest + Supertest):
+  ```bash
+  cd server
+  npm test
+  ```
+- **Client lint & production build**:
+  ```bash
+  cd client
+  npm run lint
+  npm run build
+  ```
+
+## API Overview
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/health` | No | Server health check |
+| `POST` | `/api/auth/register` | No | Register user & return JWT |
+| `POST` | `/api/auth/login` | No | Log in & return JWT |
+| `GET` | `/api/auth/me` | Bearer | Get current user |
+| `GET` | `/api/readings` | Bearer | List user readings (`?date=YYYY-MM-DD`) |
+| `POST` | `/api/readings` | Bearer | Create a reading |
+| `PUT` | `/api/readings/:id` | Bearer | Update a reading |
+| `DELETE` | `/api/readings/:id` | Bearer | Delete a reading |
+| `GET` | `/api/reports` | Bearer | Daily, month-to-date & monthly reports (`?date=YYYY-MM-DD`) |
+
+## Notes
+
+### Assumptions
+- **Calendar dates without timezone drift:** Readings store `reading_date` as a PostgreSQL `DATE` (`YYYY-MM-DD`) and `pg` keeps it as a plain date string so daily and monthly report boundaries do not shift across UTC/local timezones. "Today" is evaluated using the local calendar date.
+- **Cloud PostgreSQL:** The server connects to a hosted Neon PostgreSQL instance over TLS using `DATABASE_URL` rather than a local database container.
+- **Test isolation:** Server Jest tests mock `userModel.js` and `readingModel.js` in-memory so `npm test` runs quickly and safely without mutating Neon data, while still testing Express routing, `bcrypt` hashing, JWT verification, and validation rules.
+
+### What I Would Improve With More Time
+- Add pagination (`?page=1&limit=20`) on `GET /api/readings` and a monthly trend chart on the Reports page.
+- Add debouncing (with `AbortController` cancellation) for date changes on Reports/Readings filters instead of manual Apply/immediate fetching.
+- Add React Testing Library tests for `ReadingForm` and `ReportsPage`.
+- Add an automated integration test suite running against a dedicated test PostgreSQL database.
+- Pass the user's IANA timezone or client local date explicitly so users in different timezones from the server always get accurate "today" validation.
