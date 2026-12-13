@@ -24,6 +24,7 @@ Full-stack Blood Glucose Tracker built with React (Vite), Express, and PostgreSQ
   - **Month-to-date:** 1st of the selected month up to the selected date.
   - **Monthly:** The entire previous calendar month.
   - Shows highest, lowest, average (rounded to 1 decimal), and reading count, with a friendly empty state when there are no readings.
+  - Includes a Recharts line chart plotting month-to-date readings chronologically.
 
 ## Project Structure
 
@@ -154,7 +155,6 @@ docker compose up --build
 - **Test isolation:** Server Jest tests mock `userModel.js` and `readingModel.js` in-memory so `npm test` runs quickly and safely without mutating Neon data, while still testing Express routing, `bcrypt` hashing, JWT verification, and validation rules.
 
 ### What I Would Improve With More Time
-- Add a monthly trend chart on the Reports page.
 - Add debouncing (with `AbortController` cancellation) for date changes on Reports/Readings filters instead of manual Apply/immediate fetching.
 - Add React Testing Library tests for `ReadingForm` and `ReportsPage`.
 - Add an automated integration test suite running against a dedicated test PostgreSQL database.

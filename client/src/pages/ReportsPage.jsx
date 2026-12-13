@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import MonthlyChart from '../components/MonthlyChart';
 import ReportCard from '../components/ReportCard';
 import { getReports } from '../services/api';
 import { getTodayDateString, READING_SLOTS } from '../utils/dateUtils';
@@ -107,32 +108,36 @@ export default function ReportsPage() {
       ) : (
         reports && (
           <>
-            <ReportCard
-              title="Daily Report"
-              report={reports.daily}
-              emptyMessage="No readings recorded on this date."
-            >
-              <div className="daily-readings">
-                <h3 className="subheading">Readings by slot</h3>
-                <ul className="daily-readings-list">
-                  {READING_SLOTS.map((slot) => {
-                    const match = reports.daily.readings.find(
-                      (item) => item.slot === slot
-                    );
-                    return (
-                      <li key={slot} className="daily-reading-item">
-                        <span>{slot}</span>
-                        {match ? (
-                          <strong>{match.value} mg/dl</strong>
-                        ) : (
-                          <span className="muted-text">Not recorded</span>
-                        )}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </ReportCard>
+            <div className="reports-pair">
+              <ReportCard
+                title="Daily Report"
+                report={reports.daily}
+                emptyMessage="No readings recorded on this date."
+              >
+                <div className="daily-readings">
+                  <h3 className="subheading">Readings by slot</h3>
+                  <ul className="daily-readings-list">
+                    {READING_SLOTS.map((slot) => {
+                      const match = reports.daily.readings.find(
+                        (item) => item.slot === slot
+                      );
+                      return (
+                        <li key={slot} className="daily-reading-item">
+                          <span>{slot}</span>
+                          {match ? (
+                            <strong>{match.value} mg/dl</strong>
+                          ) : (
+                            <span className="muted-text">Not recorded</span>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              </ReportCard>
+
+              <MonthlyChart monthToDate={reports.monthToDate} />
+            </div>
 
             <div className="reports-pair">
               <ReportCard

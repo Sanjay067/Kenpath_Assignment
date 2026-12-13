@@ -59,7 +59,9 @@ function AppContent() {
         </div>
       </header>
 
-      {activeTab === 'readings' ? <ReadingsPage /> : <ReportsPage />}
+      <main>
+        {activeTab === 'readings' ? <ReadingsPage /> : <ReportsPage />}
+      </main>
     </div>
   );
 }

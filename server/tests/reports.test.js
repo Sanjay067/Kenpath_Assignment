@@ -110,6 +110,7 @@ describe('Reports endpoint (/api/reports)', () => {
         highest: null,
         lowest: null,
         average: null,
+        readings: [],
       },
       monthly: {
         startDate: '2026-09-01',
@@ -188,6 +189,12 @@ describe('Reports endpoint (/api/reports)', () => {
       highest: 141,
       lowest: 90,
       average: 114,
+      readings: [
+        { id: 4, date: '2026-10-01', slot: 'Morning (fasting)', value: 90 },
+        { id: 2, date: '2026-10-15', slot: 'Morning (fasting)', value: 95 },
+        { id: 1, date: '2026-10-15', slot: 'After lunch', value: 141 },
+        { id: 3, date: '2026-10-15', slot: 'After dinner', value: 130 },
+      ],
     });
 
     // Monthly (Sep): 100, 151 -> avg = 251 / 2 = 125.5
