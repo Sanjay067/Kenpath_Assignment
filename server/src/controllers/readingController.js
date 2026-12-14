@@ -12,6 +12,7 @@ import {
 } from '../validators/readingValidator.js';
 
 // GET /api/readings
+
 export async function list(req, res) {
   const filters = validateDateFilters(req.query);
   const pagination = validatePaginationParams(req.query);

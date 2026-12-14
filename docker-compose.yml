@@ -1,22 +1,59 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: BGT-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bgt}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bgt_password}
+      POSTGRES_DB: ${POSTGRES_DB:-bgt}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-bgt} -d ${POSTGRES_DB:-bgt}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   server:
-    build: ./server
+    build:
+      context: ./server
+      dockerfile: DockerFile
     container_name: BGT-server
     ports:
       - "5000:5000"
     env_file:
-      - ./server/.env
+      - path: ./server/.env
+        required: false
+    environment:
+      PORT: 5000
+      NODE_ENV: development
+      DATABASE_URL: postgresql://${POSTGRES_USER:-bgt}:${POSTGRES_PASSWORD:-bgt_password}@postgres:5432/${POSTGRES_DB:-bgt}
+      JWT_SECRET: ${JWT_SECRET:-sweety-dev-secret-change-me}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+    command: sh -c "npm run db:init && npm run dev"
     volumes:
       - ./server:/app
       - /app/node_modules
+    depends_on:
+      postgres:
+        condition: service_healthy
 
   client:
-    build: ./client
+    build:
+      context: ./client
+      dockerfile: DockerFile
     container_name: BGT-client
     ports:
       - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:5000/api
     volumes:
       - ./client:/app
       - /app/node_modules
     depends_on:
       - server
+
+volumes:
+  postgres_data:

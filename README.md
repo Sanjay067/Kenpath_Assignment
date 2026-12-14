@@ -110,7 +110,7 @@ Run the backend and frontend in two separate terminals:
 
 ### Using Docker Compose
 
-With `server/.env` configured:
+Starts **PostgreSQL 16**, the **Express server**, and the **React client**, and initializes the database tables automatically:
 
 ```bash
 docker compose up --build
@@ -118,6 +118,13 @@ docker compose up --build
 
 - Client: `http://localhost:5173`
 - Server: `http://localhost:5000`
+- PostgreSQL: `localhost:5432`
+
+To seed the demo user and sample readings inside the Docker database:
+
+```bash
+docker compose exec server npm run seed
+```
 
 ## Running Tests & Checks
 
@@ -152,7 +159,7 @@ docker compose up --build
 
 ### Assumptions
 - **Calendar dates without timezone drift:** Readings store `reading_date` as a PostgreSQL `DATE` (`YYYY-MM-DD`) and `pg` keeps it as a plain date string so daily and monthly report boundaries do not shift across UTC/local timezones. "Today" is evaluated using the local calendar date.
-- **Cloud PostgreSQL:** The server connects to a hosted Neon PostgreSQL instance over TLS using `DATABASE_URL` rather than a local database container.
+- **PostgreSQL:** Local development connects to a hosted Neon PostgreSQL instance over TLS using `DATABASE_URL` in `server/.env`, while `docker-compose.yml` provisions a local PostgreSQL 16 container for self-contained container runs.
 - **Test isolation:** Server Jest tests mock `userModel.js` and `readingModel.js` in-memory so `npm test` runs quickly and safely without mutating Neon data, while still testing Express routing, `bcrypt` hashing, JWT verification, and validation rules.
 
 ### What I Would Improve With More Time
