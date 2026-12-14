@@ -79,3 +79,22 @@ export function validateDateFilters(query = {}) {
     endDate: endDate || null,
   };
 }
+
+// Validate optional pagination query parameters (?page=1&limit=20).
+
+export function validatePaginationParams(query = {}) {
+  const rawPage = query.page ?? '1';
+  const rawLimit = query.limit ?? '20';
+
+  const page = Number(rawPage);
+  if (!Number.isInteger(page) || page < 1) {
+    throw new AppError('Page must be a positive whole number.', 400);
+  }
+
+  const limit = Number(rawLimit);
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    throw new AppError('Limit must be a whole number between 1 and 100.', 400);
+  }
+
+  return { page, limit };
+}

@@ -8,23 +8,23 @@ import {
   validateReadingInput,
   parseReadingId,
   validateDateFilters,
+  validatePaginationParams,
 } from '../validators/readingValidator.js';
 
-/**
- * GET /api/readings
- */
+// GET /api/readings
+
 export async function list(req, res) {
   const filters = validateDateFilters(req.query);
-  const readings = await listUserReadings({
+  const pagination = validatePaginationParams(req.query);
+  const result = await listUserReadings({
     userId: req.user.id,
     ...filters,
+    ...pagination,
   });
-  res.status(200).json({ readings });
+  res.status(200).json(result);
 }
 
-/**
- * POST /api/readings
- */
+// POST /api/readings
 export async function create(req, res) {
   const input = validateReadingInput(req.body);
   const reading = await addReading({
@@ -34,9 +34,7 @@ export async function create(req, res) {
   res.status(201).json({ reading });
 }
 
-/**
- * PUT /api/readings/:id
- */
+// PUT /api/readings/:id
 export async function update(req, res) {
   const id = parseReadingId(req.params.id);
   const input = validateReadingInput(req.body);
@@ -48,9 +46,7 @@ export async function update(req, res) {
   res.status(200).json({ reading });
 }
 
-/**
- * DELETE /api/readings/:id
- */
+// DELETE /api/readings/:id
 export async function remove(req, res) {
   const id = parseReadingId(req.params.id);
   const reading = await removeReading({

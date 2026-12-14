@@ -58,9 +58,12 @@ export function getCurrentUser() {
   return apiRequest('/auth/me');
 }
 
-export function getReadings(date = '') {
-  const query = date ? `?date=${encodeURIComponent(date)}` : '';
-  return apiRequest(`/readings${query}`);
+export function getReadings({ date = '', page = 1, limit = 20 } = {}) {
+  const params = new URLSearchParams();
+  if (date) params.set('date', date);
+  params.set('page', String(page));
+  params.set('limit', String(limit));
+  return apiRequest(`/readings?${params.toString()}`);
 }
 
 export function createReading(payload) {
@@ -86,4 +89,13 @@ export function deleteReading(id) {
 export function getReports(date = '') {
   const query = date ? `?date=${encodeURIComponent(date)}` : '';
   return apiRequest(`/reports${query}`);
+}
+
+export function getDoctorPatients() {
+  return apiRequest('/doctor/patients');
+}
+
+export function getDoctorPatientReports(patientId, date = '') {
+  const query = date ? `?date=${encodeURIComponent(date)}` : '';
+  return apiRequest(`/doctor/patients/${patientId}/reports${query}`);
 }

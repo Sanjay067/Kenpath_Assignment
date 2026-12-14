@@ -1,10 +1,13 @@
 import { formatDisplayDate } from '../utils/dateUtils';
+import './ReadingsList.css';
 
 export default function ReadingsList({
   readings,
+  pagination,
   loading,
   dateFilter,
   onDateFilterChange,
+  onPageChange,
   onEdit,
   onDelete,
 }) {
@@ -84,6 +87,39 @@ export default function ReadingsList({
               ))}
             </tbody>
           </table>
+
+          {pagination.total > 0 && (
+            <div className="pagination-bar">
+              <span className="muted-text">
+                Total: {pagination.total}{' '}
+                {pagination.total === 1 ? 'reading' : 'readings'}
+              </span>
+
+              {pagination.totalPages > 1 && (
+                <div className="pagination-controls">
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    disabled={pagination.page <= 1}
+                    onClick={() => onPageChange(pagination.page - 1)}
+                  >
+                    Previous
+                  </button>
+                  <span className="muted-text">
+                    Page {pagination.page} of {pagination.totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn-secondary"
+                    disabled={pagination.page >= pagination.totalPages}
+                    onClick={() => onPageChange(pagination.page + 1)}
+                  >
+                    Next
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </section>

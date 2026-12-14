@@ -12,6 +12,7 @@ function getJwtSecret() {
   return process.env.JWT_SECRET;
 }
 
+
 function signToken(user) {
   return jwt.sign(
     { sub: user.id, email: user.email },

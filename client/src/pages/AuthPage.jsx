@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import './AuthPage.css';
 
 export default function AuthPage() {
   const { login, register } = useAuth();
@@ -17,9 +18,9 @@ export default function AuthPage() {
     setError('');
   }
 
-  function fillDemoCredentials() {
+  function fillDemoCredentials(demoEmail) {
     setMode('login');
-    setEmail('demo@bgt.app');
+    setEmail(demoEmail);
     setPassword('password123');
     setError('');
   }
@@ -119,14 +120,23 @@ export default function AuthPage() {
 
         {!isRegister && (
           <div className="demo-box">
-            <span className="muted-text">Want to try with sample data?</span>
-            <button
-              type="button"
-              className="btn-link"
-              onClick={fillDemoCredentials}
-            >
-              Fill demo login
-            </button>
+            <span className="muted-text">Demo accounts:</span>
+            <div className="demo-actions">
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => fillDemoCredentials('demo@gmail.com')}
+              >
+                Patient
+              </button>
+              <button
+                type="button"
+                className="btn-link"
+                onClick={() => fillDemoCredentials('drsrinivas@bgt.com')}
+              >
+                Doctor
+              </button>
+            </div>
           </div>
         )}
       </section>

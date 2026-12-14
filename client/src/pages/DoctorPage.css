@@ -1,0 +1,9 @@
+.doctor-patient-select {
+  max-width: 360px;
+}
+
+@media (max-width: 640px) {
+  .doctor-patient-select {
+    max-width: 100%;
+  }
+}
