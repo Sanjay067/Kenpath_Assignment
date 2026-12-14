@@ -33,6 +33,7 @@ jest.unstable_mockModule('../src/models/readingModel.js', () => ({
     })
   ),
   findReadingByIdForUser: jest.fn(),
+  countReadingsByUser: jest.fn(),
   findReadingByUserDateSlot: jest.fn(),
   countReadingsByUserAndDate: jest.fn(),
   updateReadingForUser: jest.fn(),
@@ -55,6 +56,13 @@ jest.unstable_mockModule('../src/models/readingModel.js', () => ({
       average: Number((sum / values.length).toFixed(1)),
     };
   }),
+}));
+
+jest.unstable_mockModule('../src/services/cacheService.js', () => ({
+  buildReportCacheKey: jest.fn((userId, date) => `reports:${userId}:${date}`),
+  getCachedJson: jest.fn(async () => null),
+  setCachedJson: jest.fn(),
+  clearUserReportCache: jest.fn(),
 }));
 
 const { default: app } = await import('../src/app.js');
@@ -109,6 +117,7 @@ describe('Reports endpoint (/api/reports)', () => {
         highest: null,
         lowest: null,
         average: null,
+        readings: [],
       },
       monthly: {
         startDate: '2026-09-01',
@@ -187,6 +196,12 @@ describe('Reports endpoint (/api/reports)', () => {
       highest: 141,
       lowest: 90,
       average: 114,
+      readings: [
+        { id: 4, date: '2026-10-01', slot: 'Morning (fasting)', value: 90 },
+        { id: 2, date: '2026-10-15', slot: 'Morning (fasting)', value: 95 },
+        { id: 1, date: '2026-10-15', slot: 'After lunch', value: 141 },
+        { id: 3, date: '2026-10-15', slot: 'After dinner', value: 130 },
+      ],
     });
 
     // Monthly (Sep): 100, 151 -> avg = 251 / 2 = 125.5

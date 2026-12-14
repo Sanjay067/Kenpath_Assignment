@@ -1,4 +1,5 @@
 import { formatRangeLabel } from '../utils/dateUtils';
+import './ReportCard.css';
 
 export default function ReportCard({ title, report, emptyMessage, children }) {
   const dateLabel = formatRangeLabel(report.startDate, report.endDate);

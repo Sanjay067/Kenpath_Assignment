@@ -4,6 +4,11 @@ import {
   getReportStats,
 } from '../models/readingModel.js';
 import { getReportDateRanges } from '../utils/dateUtils.js';
+import {
+  buildReportCacheKey,
+  getCachedJson,
+  setCachedJson,
+} from './cacheService.js';
 
 function formatReportStats(range, stats) {
   const count = Number(stats?.count ?? 0);
@@ -18,7 +23,7 @@ function formatReportStats(range, stats) {
   };
 }
 
-function formatDailyReading(row) {
+function formatReadingItem(row) {
   return {
     id: row.id,
     date: row.reading_date,
@@ -27,30 +32,55 @@ function formatDailyReading(row) {
   };
 }
 
+function sortReadingsChronologically(rows) {
+  return rows
+    .map(formatReadingItem)
+    .sort(
+      (a, b) =>
+        a.date.localeCompare(b.date) ||
+        READING_SLOTS.indexOf(a.slot) - READING_SLOTS.indexOf(b.slot)
+    );
+}
+
 // Computes daily, month-to-date, and previous-month blood glucose reports for a user.
 export async function getUserReports({ userId, selectedDate }) {
+
+
+  const cacheKey = buildReportCacheKey(userId, selectedDate);
+  const cachedReport = await getCachedJson(cacheKey);
+  if (cachedReport) {
+    return cachedReport;
+  }
+
   const ranges = getReportDateRanges(selectedDate);
 
-  const [dailyStats, monthToDateStats, monthlyStats, dailyRows] =
-    await Promise.all([
-      getReportStats({ userId, ...ranges.daily }),
-      getReportStats({ userId, ...ranges.monthToDate }),
-      getReportStats({ userId, ...ranges.monthly }),
-      findReadingsByUser({ userId, ...ranges.daily }),
-    ]);
+  const [
+    dailyStats,
+    monthToDateStats,
+    monthlyStats,
+    dailyRows,
+    monthToDateRows,
+  ] = await Promise.all([
+    getReportStats({ userId, ...ranges.daily }),
+    getReportStats({ userId, ...ranges.monthToDate }),
+    getReportStats({ userId, ...ranges.monthly }),
+    findReadingsByUser({ userId, ...ranges.daily }),
+    findReadingsByUser({ userId, ...ranges.monthToDate }),
+  ]);
 
-  // Sort daily readings in chronological slot order (Morning -> After dinner).
-  const dailyReadings = dailyRows
-    .map(formatDailyReading)
-    .sort((a, b) => READING_SLOTS.indexOf(a.slot) - READING_SLOTS.indexOf(b.slot));
-
-  return {
+  const report = {
     date: selectedDate,
     daily: {
       ...formatReportStats(ranges.daily, dailyStats),
-      readings: dailyReadings,
+      readings: sortReadingsChronologically(dailyRows),
     },
-    monthToDate: formatReportStats(ranges.monthToDate, monthToDateStats),
+    monthToDate: {
+      ...formatReportStats(ranges.monthToDate, monthToDateStats),
+      readings: sortReadingsChronologically(monthToDateRows),
+    },
     monthly: formatReportStats(ranges.monthly, monthlyStats),
   };
+
+  await setCachedJson(cacheKey, report);
+  return report;
 }

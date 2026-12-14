@@ -8,8 +8,17 @@ import {
   updateReading,
 } from '../services/api';
 
+const PAGE_LIMIT = 20;
+
 export default function ReadingsPage() {
   const [readings, setReadings] = useState([]);
+  const [pagination, setPagination] = useState({
+    page: 1,
+    limit: PAGE_LIMIT,
+    total: 0,
+    totalPages: 0,
+  });
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
@@ -19,10 +28,11 @@ export default function ReadingsPage() {
   useEffect(() => {
     let cancelled = false;
 
-    getReadings(dateFilter)
+    getReadings({ date: dateFilter, page, limit: PAGE_LIMIT })
       .then((data) => {
         if (!cancelled) {
           setReadings(data.readings);
+          setPagination(data.pagination);
           setPageError('');
         }
       })
@@ -40,17 +50,29 @@ export default function ReadingsPage() {
     return () => {
       cancelled = true;
     };
-  }, [dateFilter]);
+  }, [dateFilter, page]);
 
   function handleDateFilterChange(nextDate) {
     setLoading(true);
     setPageError('');
     setDateFilter(nextDate);
+    setPage(1);
   }
 
-  async function refreshReadings() {
-    const data = await getReadings(dateFilter);
+  function handlePageChange(nextPage) {
+    setLoading(true);
+    setPageError('');
+    setPage(nextPage);
+  }
+
+  async function refreshReadings(targetPage = page) {
+    const data = await getReadings({
+      date: dateFilter,
+      page: targetPage,
+      limit: PAGE_LIMIT,
+    });
     setReadings(data.readings);
+    setPagination(data.pagination);
   }
 
   async function handleSave(payload) {
@@ -60,12 +82,16 @@ export default function ReadingsPage() {
       await updateReading(editingReading.id, payload);
       setEditingReading(null);
       setSuccessMessage('Reading updated.');
+      await refreshReadings(page);
     } else {
       await createReading(payload);
       setSuccessMessage('Reading added.');
+      if (page !== 1) {
+        setPage(1);
+      } else {
+        await refreshReadings(1);
+      }
     }
-
-    await refreshReadings();
   }
 
   async function handleDelete(id) {
@@ -77,7 +103,12 @@ export default function ReadingsPage() {
         setEditingReading(null);
       }
       setSuccessMessage('Reading deleted.');
-      await refreshReadings();
+
+      if (readings.length === 1 && page > 1) {
+        setPage(page - 1);
+      } else {
+        await refreshReadings(page);
+      }
     } catch (err) {
       setPageError(err.message);
     }
@@ -106,9 +137,11 @@ export default function ReadingsPage() {
 
       <ReadingsList
         readings={readings}
+        pagination={pagination}
         loading={loading}
         dateFilter={dateFilter}
         onDateFilterChange={handleDateFilterChange}
+        onPageChange={handlePageChange}
         onEdit={(reading) => {
           setSuccessMessage('');
           setEditingReading(reading);

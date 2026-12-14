@@ -30,16 +30,7 @@ export async function createReading({ userId, readingDate, slot, value }) {
   return rows[0];
 }
 
-/**
- * Fetch readings owned by a user, optionally filtered by date range and paginated.
- */
-export async function findReadingsByUser({
-  userId,
-  startDate = null,
-  endDate = null,
-  limit = null,
-  offset = 0,
-}) {
+function buildUserFilterClause({ userId, startDate = null, endDate = null }) {
   const conditions = ['user_id = $1'];
   const params = [userId];
 
@@ -52,10 +43,32 @@ export async function findReadingsByUser({
     conditions.push(`reading_date <= $${params.length}`);
   }
 
+  return {
+    whereClause: conditions.join(' AND '),
+    params,
+  };
+}
+
+/**
+ * Fetch readings owned by a user, optionally filtered by date range and paginated.
+ */
+export async function findReadingsByUser({
+  userId,
+  startDate = null,
+  endDate = null,
+  limit = null,
+  offset = 0,
+}) {
+  const { whereClause, params } = buildUserFilterClause({
+    userId,
+    startDate,
+    endDate,
+  });
+
   let sql = `
     SELECT ${READING_COLUMNS}
     FROM readings
-    WHERE ${conditions.join(' AND ')}
+    WHERE ${whereClause}
     ORDER BY reading_date DESC, id DESC
   `;
 
@@ -66,6 +79,29 @@ export async function findReadingsByUser({
 
   const { rows } = await query(sql, params);
   return rows;
+}
+
+/**
+ * Count total readings owned by a user matching the optional date filter.
+ */
+export async function countReadingsByUser({
+  userId,
+  startDate = null,
+  endDate = null,
+}) {
+  const { whereClause, params } = buildUserFilterClause({
+    userId,
+    startDate,
+    endDate,
+  });
+
+  const { rows } = await query(
+    `SELECT COUNT(*)::int AS count
+     FROM readings
+     WHERE ${whereClause}`,
+    params
+  );
+  return rows[0].count;
 }
 
 /**

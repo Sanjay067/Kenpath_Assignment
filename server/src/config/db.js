@@ -6,7 +6,10 @@ const { Pool, types } = pg;
 // Keep PostgreSQL DATE (OID 1082) as 'YYYY-MM-DD' strings to avoid local/UTC timezone shifts.
 types.setTypeParser(1082, (value) => value);
 
+
+
 const connectionString = process.env.DATABASE_URL;
+
 const requiresSsl =
   Boolean(connectionString) &&
   (connectionString.includes('sslmode=require') ||

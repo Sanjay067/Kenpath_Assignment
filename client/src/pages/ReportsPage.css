@@ -1,0 +1,48 @@
+.reports-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.reports-pair > * {
+  min-width: 0;
+}
+
+.daily-readings {
+  margin-top: 0.9rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border);
+}
+
+.subheading {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+
+.daily-readings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.45rem;
+}
+
+.daily-reading-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.9rem;
+  background: var(--bg-subtle);
+  border-radius: 6px;
+}
+
+@media (max-width: 640px) {
+  .daily-readings-list {
+    grid-template-columns: 1fr;
+  }
+}
