@@ -126,9 +126,10 @@ docker compose up --build
   cd server
   npm test
   ```
-- **Client lint & production build**:
+- **Client tests, lint & production build**:
   ```bash
   cd client
+  npm test
   npm run lint
   npm run build
   ```
@@ -156,6 +157,6 @@ docker compose up --build
 
 ### What I Would Improve With More Time
 - Add debouncing (with `AbortController` cancellation) for date changes on Reports/Readings filters instead of manual Apply/immediate fetching.
-- Add React Testing Library tests for `ReadingForm` and `ReportsPage`.
+- Add React Testing Library tests for `ReportsPage` and `ReadingsList`.
 - Add an automated integration test suite running against a dedicated test PostgreSQL database.
 - Pass the user's IANA timezone or client local date explicitly so users in different timezones from the server always get accurate "today" validation.
