@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { READING_SLOTS, getTodayDateString } from '../utils/dateUtils';
+import './ReadingForm.css';
 
 function validateReadingForm({ date, slot, value }) {
   const today = getTodayDateString();

@@ -32,3 +32,13 @@ export async function isAuthenticated(req, _res, next) {
   // pass to next error handling middleware
   next();
 }
+
+// Restrict a route to users with a specific role (e.g. 'doctor').
+export function requireRole(role) {
+  return (req, _res, next) => {
+    if (!req.user || req.user.role !== role) {
+      throw new AppError('Access denied.', 403);
+    }
+    next();
+  };
+}

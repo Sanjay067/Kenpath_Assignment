@@ -25,6 +25,11 @@ Full-stack Blood Glucose Tracker built with React (Vite), Express, and PostgreSQ
   - **Monthly:** The entire previous calendar month.
   - Shows highest, lowest, average (rounded to 1 decimal), and reading count, with a friendly empty state when there are no readings.
   - Includes a Recharts line chart plotting month-to-date readings chronologically.
+  - Report results are cached in Redis (`REDIS_URL`) and automatically cleared whenever a reading is added, updated, or deleted.
+
+- **Doctor Role**
+  - Doctor accounts log in through the shared login screen and access a Doctor Portal.
+  - Doctors can only view reports and charts for patients assigned to them in `doctor_patients` (returns `403` for unassigned patients).
 
 ## Project Structure
 
@@ -65,6 +70,7 @@ NODE_ENV=development
 DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
 JWT_SECRET=your-super-secret-jwt-key
 JWT_EXPIRES_IN=7d
+REDIS_URL=redis://localhost:6379
 ```
 
 2. *(Optional)* Copy `client/.env.example` to `client/.env` if your API runs on a different URL:
@@ -89,9 +95,9 @@ npm run db:init
 npm run seed
 ```
 
-Demo credentials (also available via the **Fill demo login** button on the login page):
-- **Email:** `demo@bgt.app`
-- **Password:** `password123`
+Demo credentials (also available via the **Patient** / **Doctor** quick-fill links on the login page):
+- **Demo Patient:** `demo@gmail.com` / `password123`
+- **Demo Doctor:** `drsrinivas@bgt.com` / `password123` (assigned to `demo@gmail.com` and `arjun@gmail.com`)
 
 ## Running the App
 
@@ -110,7 +116,7 @@ Run the backend and frontend in two separate terminals:
 
 ### Using Docker Compose
 
-Starts **PostgreSQL 16**, the **Express server**, and the **React client**, and initializes the database tables automatically:
+Starts **PostgreSQL 16**, **Redis 7**, the **Express server**, and the **React client**, and initializes the database tables automatically:
 
 ```bash
 docker compose up --build
@@ -154,6 +160,8 @@ docker compose exec server npm run seed
 | `PUT` | `/api/readings/:id` | Bearer | Update a reading |
 | `DELETE` | `/api/readings/:id` | Bearer | Delete a reading |
 | `GET` | `/api/reports` | Bearer | Daily, month-to-date & monthly reports (`?date=YYYY-MM-DD`) |
+| `GET` | `/api/doctor/patients` | Doctor | List patients assigned to the logged-in doctor |
+| `GET` | `/api/doctor/patients/:patientId/reports` | Doctor | View reports for an assigned patient (`?date=YYYY-MM-DD`) |
 
 ## Notes
 
@@ -161,6 +169,7 @@ docker compose exec server npm run seed
 - **Calendar dates without timezone drift:** Readings store `reading_date` as a PostgreSQL `DATE` (`YYYY-MM-DD`) and `pg` keeps it as a plain date string so daily and monthly report boundaries do not shift across UTC/local timezones. "Today" is evaluated using the local calendar date.
 - **PostgreSQL:** Local development connects to a hosted Neon PostgreSQL instance over TLS using `DATABASE_URL` in `server/.env`, while `docker-compose.yml` provisions a local PostgreSQL 16 container for self-contained container runs.
 - **Test isolation:** Server Jest tests mock `userModel.js` and `readingModel.js` in-memory so `npm test` runs quickly and safely without mutating Neon data, while still testing Express routing, `bcrypt` hashing, JWT verification, and validation rules.
+- **Doctor assignments:** Patient-to-doctor assignments (`doctor_patients`) are managed externally by an administrator or via `seed.js` rather than self-assigned by doctors, ensuring doctors can only view reports for patients explicitly assigned to them.
 
 ### What I Would Improve With More Time
 - Add debouncing (with `AbortController` cancellation) for date changes on Reports/Readings filters instead of manual Apply/immediate fetching.

@@ -9,6 +9,7 @@ import {
   deleteReadingForUser,
 } from '../models/readingModel.js';
 import { AppError } from '../utils/AppError.js';
+import { clearUserReportCache } from './cacheService.js';
 
 function formatReading(row) {
   return {
@@ -74,6 +75,7 @@ export async function addReading({ userId, readingDate, slot, value }) {
   }
 
   const created = await createReading({ userId, readingDate, slot, value });
+  await clearUserReportCache(userId);
   return formatReading(created);
 }
 
@@ -113,6 +115,7 @@ export async function editReading({ id, userId, readingDate, slot, value }) {
     slot,
     value,
   });
+  await clearUserReportCache(userId);
   return formatReading(updated);
 }
 
@@ -124,5 +127,6 @@ export async function removeReading({ id, userId }) {
   if (!deleted) {
     throw new AppError('Reading not found.', 404);
   }
+  await clearUserReportCache(userId);
   return formatReading(deleted);
 }

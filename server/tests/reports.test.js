@@ -58,6 +58,13 @@ jest.unstable_mockModule('../src/models/readingModel.js', () => ({
   }),
 }));
 
+jest.unstable_mockModule('../src/services/cacheService.js', () => ({
+  buildReportCacheKey: jest.fn((userId, date) => `reports:${userId}:${date}`),
+  getCachedJson: jest.fn(async () => null),
+  setCachedJson: jest.fn(),
+  clearUserReportCache: jest.fn(),
+}));
+
 const { default: app } = await import('../src/app.js');
 
 function tokenFor(user) {

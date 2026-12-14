@@ -9,6 +9,7 @@ import {
   YAxis,
 } from 'recharts';
 import { formatDisplayDate, formatRangeLabel } from '../utils/dateUtils';
+import './MonthlyChart.css';
 
 function formatShortDate(dateString) {
   const [year, month, day] = dateString.split('-').map(Number);

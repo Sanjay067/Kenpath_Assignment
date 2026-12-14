@@ -90,3 +90,12 @@ export function getReports(date = '') {
   const query = date ? `?date=${encodeURIComponent(date)}` : '';
   return apiRequest(`/reports${query}`);
 }
+
+export function getDoctorPatients() {
+  return apiRequest('/doctor/patients');
+}
+
+export function getDoctorPatientReports(patientId, date = '') {
+  const query = date ? `?date=${encodeURIComponent(date)}` : '';
+  return apiRequest(`/doctor/patients/${patientId}/reports${query}`);
+}

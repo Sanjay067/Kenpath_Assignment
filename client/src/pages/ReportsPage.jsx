@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
 import MonthlyChart from '../components/MonthlyChart';
 import ReportCard from '../components/ReportCard';
-import { getReports } from '../services/api';
+import { getDoctorPatientReports, getReports } from '../services/api';
 import { getTodayDateString, READING_SLOTS } from '../utils/dateUtils';
+import './ReportsPage.css';
 
-export default function ReportsPage() {
+export default function ReportsPage({
+  patientId = null,
+  title = 'Glucose Reports',
+  subtitle = 'View daily, month-to-date, and previous-month summaries.',
+}) {
   const today = getTodayDateString();
   const [draftDate, setDraftDate] = useState(today);
   const [selectedDate, setSelectedDate] = useState(today);
@@ -15,7 +20,11 @@ export default function ReportsPage() {
   useEffect(() => {
     let cancelled = false;
 
-    getReports(selectedDate)
+    const requestPromise = patientId
+      ? getDoctorPatientReports(patientId, selectedDate)
+      : getReports(selectedDate);
+
+    requestPromise
       .then((data) => {
         if (!cancelled) {
           setReports(data);
@@ -36,7 +45,7 @@ export default function ReportsPage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedDate]);
+  }, [patientId, selectedDate]);
 
   function handleApplyDate(event) {
     event.preventDefault();
@@ -59,10 +68,8 @@ export default function ReportsPage() {
       <section className="card">
         <div className="section-header">
           <div>
-            <h2 className="section-title">Glucose Reports</h2>
-            <p className="muted-text">
-              View daily, month-to-date, and previous-month summaries.
-            </p>
+            <h2 className="section-title">{title}</h2>
+            <p className="muted-text">{subtitle}</p>
           </div>
 
           <form className="filter-bar" onSubmit={handleApplyDate}>

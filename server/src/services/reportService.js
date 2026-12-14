@@ -4,6 +4,11 @@ import {
   getReportStats,
 } from '../models/readingModel.js';
 import { getReportDateRanges } from '../utils/dateUtils.js';
+import {
+  buildReportCacheKey,
+  getCachedJson,
+  setCachedJson,
+} from './cacheService.js';
 
 function formatReportStats(range, stats) {
   const count = Number(stats?.count ?? 0);
@@ -39,6 +44,14 @@ function sortReadingsChronologically(rows) {
 
 // Computes daily, month-to-date, and previous-month blood glucose reports for a user.
 export async function getUserReports({ userId, selectedDate }) {
+
+
+  const cacheKey = buildReportCacheKey(userId, selectedDate);
+  const cachedReport = await getCachedJson(cacheKey);
+  if (cachedReport) {
+    return cachedReport;
+  }
+
   const ranges = getReportDateRanges(selectedDate);
 
   const [
@@ -55,7 +68,7 @@ export async function getUserReports({ userId, selectedDate }) {
     findReadingsByUser({ userId, ...ranges.monthToDate }),
   ]);
 
-  return {
+  const report = {
     date: selectedDate,
     daily: {
       ...formatReportStats(ranges.daily, dailyStats),
@@ -67,4 +80,7 @@ export async function getUserReports({ userId, selectedDate }) {
     },
     monthly: formatReportStats(ranges.monthly, monthlyStats),
   };
+
+  await setCachedJson(cacheKey, report);
+  return report;
 }

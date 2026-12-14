@@ -1,4 +1,5 @@
 import { formatDisplayDate } from '../utils/dateUtils';
+import './ReadingsList.css';
 
 export default function ReadingsList({
   readings,

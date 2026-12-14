@@ -16,6 +16,17 @@ services:
       timeout: 5s
       retries: 10
 
+  redis:
+    image: redis:7-alpine
+    container_name: BGT-redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   server:
     build:
       context: ./server
@@ -30,6 +41,7 @@ services:
       PORT: 5000
       NODE_ENV: development
       DATABASE_URL: postgresql://${POSTGRES_USER:-bgt}:${POSTGRES_PASSWORD:-bgt_password}@postgres:5432/${POSTGRES_DB:-bgt}
+      REDIS_URL: redis://redis:6379
       JWT_SECRET: ${JWT_SECRET:-sweety-dev-secret-change-me}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
     command: sh -c "npm run db:init && npm run dev"
@@ -38,6 +50,8 @@ services:
       - /app/node_modules
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   client:

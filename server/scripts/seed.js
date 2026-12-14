@@ -1,12 +1,28 @@
 import bcrypt from 'bcrypt';
 import { pool, connectDB } from '../src/config/db.js';
+import { assignPatientToDoctor } from '../src/models/doctorModel.js';
 import { createUser, findUserByEmail } from '../src/models/userModel.js';
 import { getTodayDateString, getReportDateRanges } from '../src/utils/dateUtils.js';
 
-const DEMO_USER = {
+const DEMO_PATIENT = {
   name: 'Demo User',
-  email: 'demo@BGT.app',
+  email: 'demo@gmail.com',
   password: 'password123',
+  role: 'patient',
+};
+
+const SECOND_PATIENT = {
+  name: 'arjun',
+  email: 'arjun@gmail.com',
+  password: 'password123',
+  role: 'patient',
+};
+
+const DEMO_DOCTOR = {
+  name: 'Dr.Srinivas',
+  email: 'drsrinivas@bgt.com',
+  password: 'password123',
+  role: 'doctor',
 };
 
 function formatDate(year, month, day) {
@@ -61,37 +77,70 @@ function buildSampleReadings() {
   return samples;
 }
 
-async function seed() {
-  await connectDB();
-
-  let user = await findUserByEmail(DEMO_USER.email);
-  if (!user) {
-    const hashedPassword = await bcrypt.hash(DEMO_USER.password, 10);
-    user = await createUser({
-      name: DEMO_USER.name,
-      email: DEMO_USER.email,
-      password: hashedPassword,
-    });
-    console.log(`Created demo user: ${user.email}`);
-  } else {
-    console.log(`Demo user already exists: ${user.email}`);
+async function ensureUser(account) {
+  const existing = await findUserByEmail(account.email);
+  if (existing) {
+    return existing;
   }
 
-  const samples = buildSampleReadings();
+  const hashedPassword = await bcrypt.hash(account.password, 10);
+  const created = await createUser({
+    name: account.name,
+    email: account.email,
+    password: hashedPassword,
+    role: account.role,
+  });
+  console.log(`Created ${account.role}: ${created.email}`);
+  return created;
+}
+
+async function insertReadingsForUser(userId, items) {
   let insertedCount = 0;
 
-  for (const item of samples) {
+  for (const item of items) {
     const result = await pool.query(
       `INSERT INTO readings (user_id, reading_date, slot, value)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (user_id, reading_date, slot) DO NOTHING`,
-      [user.id, item.date, item.slot, item.value]
+      [userId, item.date, item.slot, item.value]
     );
     insertedCount += result.rowCount;
   }
 
-  console.log(`Seed complete: inserted ${insertedCount} sample readings.`);
-  console.log(`Demo login -> email: ${DEMO_USER.email} | password: ${DEMO_USER.password}`);
+  return insertedCount;
+}
+
+async function seed() {
+  await connectDB();
+
+  const demoPatient = await ensureUser(DEMO_PATIENT);
+  const secondPatient = await ensureUser(SECOND_PATIENT);
+  const demoDoctor = await ensureUser(DEMO_DOCTOR);
+
+  const today = getTodayDateString();
+  const demoCount = await insertReadingsForUser(
+    demoPatient.id,
+    buildSampleReadings()
+  );
+  const alexCount = await insertReadingsForUser(secondPatient.id, [
+    { date: today, slot: 'Morning (fasting)', value: 108 },
+    { date: today, slot: 'After breakfast', value: 164 },
+  ]);
+
+  await assignPatientToDoctor({
+    doctorId: demoDoctor.id,
+    patientId: demoPatient.id,
+  });
+  await assignPatientToDoctor({
+    doctorId: demoDoctor.id,
+    patientId: secondPatient.id,
+  });
+
+  console.log(
+    `Seed complete: inserted ${demoCount + alexCount} sample readings and linked patients to ${demoDoctor.email}.`
+  );
+  console.log(`Demo patient -> ${DEMO_PATIENT.email} | ${DEMO_PATIENT.password}`);
+  console.log(`Demo doctor  -> ${DEMO_DOCTOR.email} | ${DEMO_DOCTOR.password}`);
 }
 
 seed()
