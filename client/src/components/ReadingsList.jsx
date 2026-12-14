@@ -77,7 +77,7 @@ export default function ReadingsList({
                       <button
                         type="button"
                         className="btn-danger"
-                        onClick={() => onDelete(reading.id)}
+                        onClick={() => onDelete(reading)}
                       >
                         Delete
                       </button>

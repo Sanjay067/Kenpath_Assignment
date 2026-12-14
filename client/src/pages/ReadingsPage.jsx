@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
+import ConfirmDialog from '../components/ConfirmDialog';
 import ReadingForm from '../components/ReadingForm';
 import ReadingsList from '../components/ReadingsList';
+import { formatDisplayDate } from '../utils/dateUtils';
 import {
   createReading,
   deleteReading,
@@ -24,6 +26,8 @@ export default function ReadingsPage() {
   const [successMessage, setSuccessMessage] = useState('');
   const [dateFilter, setDateFilter] = useState('');
   const [editingReading, setEditingReading] = useState(null);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -94,7 +98,10 @@ export default function ReadingsPage() {
     }
   }
 
-  async function handleDelete(id) {
+  async function handleConfirmDelete() {
+    if (!pendingDelete) return;
+    const id = pendingDelete.id;
+    setDeleting(true);
     setPageError('');
     setSuccessMessage('');
     try {
@@ -102,6 +109,7 @@ export default function ReadingsPage() {
       if (editingReading?.id === id) {
         setEditingReading(null);
       }
+      setPendingDelete(null);
       setSuccessMessage('Reading deleted.');
 
       if (readings.length === 1 && page > 1) {
@@ -111,6 +119,9 @@ export default function ReadingsPage() {
       }
     } catch (err) {
       setPageError(err.message);
+      setPendingDelete(null);
+    } finally {
+      setDeleting(false);
     }
   }
 
@@ -146,7 +157,20 @@ export default function ReadingsPage() {
           setSuccessMessage('');
           setEditingReading(reading);
         }}
-        onDelete={handleDelete}
+        onDelete={(reading) => setPendingDelete(reading)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(pendingDelete)}
+        title="Delete reading?"
+        message={
+          pendingDelete
+            ? `Delete ${pendingDelete.slot} (${pendingDelete.value} mg/dl) on ${formatDisplayDate(pendingDelete.date)}?`
+            : ''
+        }
+        busy={deleting}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={handleConfirmDelete}
       />
     </div>
   );
